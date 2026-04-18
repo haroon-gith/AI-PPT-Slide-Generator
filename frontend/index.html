@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 AI Slide Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🎨</span>
+                <h1>AI Slide Generator</h1>
+            </div>
+            <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+                <span class="sun">☀️</span>
+                <span class="moon">🌙</span>
+            </button>
+        </div>
+        <p class="tagline">Transform your text into beautiful presentations ✨</p>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <div class="card">
+            <form id="slideForm">
+                <!-- Text Input -->
+                <section class="form-section">
+                    <div class="section-header">
+                        <h2>📝 Your Content</h2>
+                        <span class="char-count" id="charCount">0 chars</span>
+                    </div>
+                    
+                    <textarea 
+                        id="textInput" 
+                        name="text" 
+                        placeholder="Paste your content here... (minimum 50 characters)
+
+Example: Machine learning is a subset of artificial intelligence that enables computers to learn from data. It includes supervised learning, unsupervised learning, and reinforcement learning..."
+                        required
+                        minlength="50"></textarea>
+                    
+                    <div class="textarea-actions">
+                        <button type="button" class="btn-secondary" id="clearBtn">🗑️ Clear</button>
+                        <button type="button" class="btn-secondary" id="sampleBtn">✨ Sample Text</button>
+                    </div>
+                </section>
+
+                <!-- Theme Selection -->
+                <section class="form-section">
+                    <div class="section-header">
+                        <h2>🎨 Choose Theme</h2>
+                        <span class="selected-badge" id="selectedBadge">Auto-Select</span>
+                    </div>
+                    
+                    <!-- Theme Mode Toggle -->
+                    <div class="mode-toggle">
+                        <button type="button" class="mode-btn active" data-mode="auto">
+                            🤖 Auto-Select
+                        </button>
+                        <button type="button" class="mode-btn" data-mode="manual">
+                            🎯 Choose Manually
+                        </button>
+                    </div>
+                    
+                    <!-- Theme Grid (Hidden by default) -->
+                    <div class="theme-grid" id="themeGrid" style="display: none;">
+                        <!-- Themes will be loaded here by JavaScript -->
+                    </div>
+                    
+                    <input type="hidden" id="themeInput" name="theme" value="auto">
+                </section>
+
+                <!-- Settings -->
+                <section class="form-section">
+                    <div class="section-header">
+                        <h2>⚙️ Settings</h2>
+                        <button type="button" class="btn-link" id="toggleSettings">
+                            <span id="settingsToggleText">Show Advanced</span> ▼
+                        </button>
+                    </div>
+                    
+                    <div class="settings-content" id="settingsContent" style="display: none;">
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <label>Minimum Slides</label>
+                                <input type="number" name="min_slides" value="5" min="3" max="15">
+                            </div>
+                            <div class="setting-item">
+                                <label>Maximum Slides</label>
+                                <input type="number" name="max_slides" value="12" min="5" max="20">
+                            </div>
+                            <div class="setting-item">
+                                <label>Title Font Size</label>
+                                <input type="number" name="title_font_size" value="32" min="20" max="48">
+                            </div>
+                            <div class="setting-item">
+                                <label>Content Font Size</label>
+                                <input type="number" name="bullet_font_size" value="18" min="14" max="28">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Generate Button -->
+                <button type="submit" class="btn-primary" id="generateBtn">
+                    🚀 Generate Presentation
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h3>Creating your presentation...</h3>
+            <p id="loadingMessage">Processing text with AI 🤖</p>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header success">
+                <h2>✅ Success!</h2>
+                <button class="modal-close" id="modalClose">×</button>
+            </div>
+            <div class="modal-body">
+                <p><strong id="modalTitle">Presentation Title</strong></p>
+                <p class="text-muted" id="modalSubtitle">Subtitle</p>
+                <div class="modal-stats">
+                    <div class="stat">
+                        <span class="stat-label">Slides</span>
+                        <span class="stat-value" id="modalSlides">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Theme</span>
+                        <span class="stat-value" id="modalTheme">Theme</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="downloadBtn">📥 Download</button>
+                <button class="btn-secondary" id="newBtn">🔄 Create New</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal" id="errorModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header error">
+                <h2>❌ Error</h2>
+                <button class="modal-close" id="errorClose">×</button>
+            </div>
+            <div class="modal-body">
+                <p id="errorMessage">Something went wrong</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="retryBtn">🔄 Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Made with ❤️ using AI | Supports 12 Beautiful Themes</p>
+    </footer>
+
+    <script src="/frontend/themes-data.js"></script>
+    <script src="/frontend/app.js"></script>
+</body>
+</html>
